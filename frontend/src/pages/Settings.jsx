@@ -54,9 +54,9 @@ function Settings() {
         if (data) {
           form.setFieldsValue({
             llmProvider: data.llm_provider || storage.get(KEYS.LLM_PROVIDER, 'qwen'),
-            llmApiKey: data.llm_api_key || storage.get(KEYS.LLM_API_KEY, ''),
+            llmApiKey: data.llm_api_key || '',
             llmModel: data.llm_model || storage.get(KEYS.LLM_MODEL, 'qwen-turbo'),
-            whisperApiKey: data.whisper_api_key || storage.get(KEYS.WHISPER_API_KEY, ''),
+            whisperApiKey: data.whisper_api_key || '',
             whisperLanguage:
               data.whisper_language || storage.get(KEYS.WHISPER_LANGUAGE, 'auto'),
             defaultFps: data.default_fps || storage.get(KEYS.DEFAULT_FPS, 10),
@@ -70,9 +70,9 @@ function Settings() {
       .catch(() => {
         form.setFieldsValue({
           llmProvider: storage.get(KEYS.LLM_PROVIDER, 'qwen'),
-          llmApiKey: storage.get(KEYS.LLM_API_KEY, ''),
+          llmApiKey: '',
           llmModel: storage.get(KEYS.LLM_MODEL, 'qwen-turbo'),
-          whisperApiKey: storage.get(KEYS.WHISPER_API_KEY, ''),
+          whisperApiKey: '',
           whisperLanguage: storage.get(KEYS.WHISPER_LANGUAGE, 'auto'),
           defaultFps: storage.get(KEYS.DEFAULT_FPS, 10),
           storagePath: storage.get(KEYS.STORAGE_PATH, ''),
@@ -87,9 +87,9 @@ function Settings() {
     setLoading(true);
     try {
       storage.set(KEYS.LLM_PROVIDER, values.llmProvider);
-      storage.set(KEYS.LLM_API_KEY, values.llmApiKey);
+      // Sensitive API keys are persisted server-side only, not in local storage
       storage.set(KEYS.LLM_MODEL, values.llmModel);
-      storage.set(KEYS.WHISPER_API_KEY, values.whisperApiKey);
+      // Sensitive API key persisted server-side only
       storage.set(KEYS.WHISPER_LANGUAGE, values.whisperLanguage);
       storage.set(KEYS.DEFAULT_FPS, values.defaultFps);
       storage.set(KEYS.THEME, values.theme);

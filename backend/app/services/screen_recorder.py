@@ -56,6 +56,7 @@ class ScreenRecorder:
                 stdin=subprocess.PIPE,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.PIPE,
+                shell=False,
             )
             self._status = "recording"
             self._start_time = time.time()
@@ -129,11 +130,13 @@ class ScreenRecorder:
     @staticmethod
     def _safe_output_path(path: str) -> str:
         """Resolve and validate that the output path is inside the storage directory."""
+        import os
         from app.config.settings import settings
         resolved = str(Path(path).resolve())
         storage = str(Path(settings.STORAGE_PATH).resolve())
-        if not resolved.startswith(storage):
-            raise ValueError(f"Output path '{resolved}' is outside the storage directory")
+        # Use os.sep to prevent bypass via adjacent directory names (e.g. /storage2)
+        if not (resolved.startswith(storage + os.sep) or resolved == storage):
+            raise ValueError("Output path is outside the allowed storage directory")
         return resolved
 
     def _build_ffmpeg_cmd(self, output_path: str, fps: int) -> list:

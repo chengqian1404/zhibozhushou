@@ -106,11 +106,13 @@ class AudioRecorder:
 
     @staticmethod
     def _safe_output_path(path: str) -> str:
+        import os
         from app.config.settings import settings
         resolved = str(Path(path).resolve())
         storage = str(Path(settings.STORAGE_PATH).resolve())
-        if not resolved.startswith(storage):
-            raise ValueError(f"Output path '{resolved}' is outside the storage directory")
+        # Use os.sep to prevent bypass via adjacent directory names (e.g. /storage2)
+        if not (resolved.startswith(storage + os.sep) or resolved == storage):
+            raise ValueError("Output path is outside the allowed storage directory")
         return resolved
 
     def _record_thread(self) -> None:

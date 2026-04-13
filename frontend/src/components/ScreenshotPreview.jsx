@@ -44,12 +44,25 @@ function ScreenshotPreview() {
 
   const handleDownload = () => {
     if (!screenshotUrl) return;
-    // Only allow data: URIs or URLs from the trusted API base URL to prevent open redirect
-    if (!screenshotUrl.startsWith('data:') && !screenshotUrl.startsWith(API_BASE_URL)) {
-      return;
+    let safeUrl;
+    if (screenshotUrl.startsWith('data:image/')) {
+      safeUrl = screenshotUrl;
+    } else {
+      // Validate URL against trusted API origin to prevent open redirect
+      try {
+        const parsed = new URL(screenshotUrl);
+        const apiOrigin = new URL(API_BASE_URL).origin;
+        if (parsed.origin !== apiOrigin) {
+          console.warn('Download blocked: URL origin does not match trusted API');
+          return;
+        }
+        safeUrl = parsed.href;
+      } catch {
+        return;
+      }
     }
     const a = document.createElement('a');
-    a.href = screenshotUrl;
+    a.href = safeUrl;
     a.download = `screenshot_${Date.now()}.png`;
     a.click();
   };

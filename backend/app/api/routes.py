@@ -1,6 +1,7 @@
 import asyncio
 import os
 import threading
+import uuid
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, Optional
@@ -171,9 +172,10 @@ async def start_recording(data: Optional[Dict[str, Any]] = None):
     title = safe_filename(title_base)
 
     Path(settings.RECORDINGS_PATH).mkdir(parents=True, exist_ok=True)
-    ts = get_timestamp_str()
-    screen_path = str(Path(settings.RECORDINGS_PATH) / f"{title}_{ts}_screen.mp4")
-    audio_path = str(Path(settings.RECORDINGS_PATH) / f"{title}_{ts}_audio.wav")
+    # Use a server-generated UUID for filenames to avoid path traversal from user input
+    rec_id = uuid.uuid4().hex
+    screen_path = str(Path(settings.RECORDINGS_PATH) / f"{rec_id}_screen.mp4")
+    audio_path = str(Path(settings.RECORDINGS_PATH) / f"{rec_id}_audio.wav")
 
     db = _get_db()
     try:
